@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Madison → NYC Road Trip Itinerary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--forest:#1a2e1a;--pine:#2d4a2d;--moss:#4a7c4a;--sage:#7aab7a;--mist:#c8dfc8;--cream:#f5f0e8;--sand:#e8dcc8;--stone:#6b6558;--ink:#1c1a16;--water:#2e5f7a;--sky:#4a8fa8;--gold:#c89a3a}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);font-size:15px;line-height:1.6}
+
+  /* COVER — solid forest green, no effects */
+  .cover{min-height:100vh;background:var(--forest);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px}
+  .cover-content{text-align:center;max-width:700px}
+  .cover-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);border:1px solid var(--moss);padding:6px 16px;border-radius:2px;margin-bottom:32px}
+  .cover h1{font-family:'Playfair Display',serif;font-size:clamp(42px,8vw,76px);font-weight:700;color:var(--cream);line-height:1.05;margin-bottom:8px}
+  .cover h1 em{font-style:italic;color:var(--sage)}
+  .cover-sub{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.15em;color:var(--mist);margin-top:20px;margin-bottom:48px;opacity:.8}
+  .cover-div{width:60px;height:1px;background:var(--moss);margin:0 auto 40px}
+  .cover-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat-num{display:block;font-family:'Playfair Display',serif;font-size:36px;color:var(--gold);line-height:1}
+  .stat-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mist);opacity:.7;margin-top:4px}
+
+  /* ROUTE — solid pine */
+  .route-overview{background:var(--pine);padding:60px 32px}
+  .inner{max-width:900px;margin:0 auto}
+  .sec-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--sage);margin-bottom:12px}
+  .sec-h2{font-family:'Playfair Display',serif;font-size:30px;color:var(--cream);margin-bottom:28px}
+  .route-line{display:flex;align-items:center;flex-wrap:wrap;row-gap:16px;margin-bottom:32px}
+  .rcity{text-align:center;flex-shrink:0}
+  .rdot{width:12px;height:12px;border-radius:50%;background:var(--gold);margin:0 auto 8px}
+  .rdot.s{background:var(--cream)}.rdot.e{width:16px;height:16px}
+  .rname{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--mist);text-transform:uppercase}
+  .rstate{font-size:9px;color:var(--sage);margin-top:2px}
+  .rarrow{flex:1;min-width:14px;height:1px;background:var(--moss);position:relative;margin:0 5px;margin-bottom:22px}
+  .rarrow::after{content:'▶';position:absolute;right:-6px;top:50%;transform:translateY(-50%);font-size:8px;color:var(--moss)}
+  .day-badges{display:flex;gap:14px;flex-wrap:wrap}
+  .dbadge{background:rgba(255,255,255,.06);border:1px solid var(--moss);border-radius:4px;padding:12px 18px;flex:1;min-width:190px}
+  .dbadge-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);margin-bottom:5px}
+  .dbadge-route{font-size:13px;color:var(--cream);font-weight:500}
+  .dbadge-dist{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone);margin-top:3px}
+
+  /* TOLL SECTION — solid forest */
+  .toll-sec{background:var(--forest);padding:48px 32px}
+  .toll-h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--cream);margin-bottom:6px}
+  .toll-intro{font-size:13px;color:var(--mist);opacity:.75;margin-bottom:24px}
+  .toll-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .toll-day{background:rgba(255,255,255,.05);border:1px solid var(--moss);border-radius:4px;padding:18px}
+  .toll-day-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);margin-bottom:12px}
+  .toll-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mist);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .toll-row:last-child{border-bottom:none}
+  .toll-road{flex:1}
+  .toll-st{font-family:'DM Mono',monospace;font-size:10px;color:var(--stone);margin:0 10px}
+  .toll-amt{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);white-space:nowrap}
+  .toll-tot{background:rgba(200,154,58,.15);border-top:1px solid var(--gold);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:13px;color:var(--cream);font-weight:500}
+  .toll-note{font-size:11px;color:var(--stone);margin-top:20px;font-family:'DM Mono',monospace}
+  .toll-note strong{color:var(--sage)}
+  .toll-note a{color:var(--sage)}
+
+  /* BUDGET */
+  .section{max-width:900px;margin:0 auto;padding:48px 32px}
+  .sec-h2b{font-family:'Playfair Display',serif;font-size:28px;color:var(--forest);margin-bottom:20px}
+  .budget-bar{background:var(--sand);border-left:4px solid var(--gold);padding:20px 22px;border-radius:0 4px 4px 0}
+  .budget-bar h3{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);margin-bottom:12px}
+  .budget-items{display:flex;gap:18px;flex-wrap:wrap}
+  .budget-item{display:flex;align-items:center;gap:7px;font-size:13px}
+  .bp{font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:2px;font-weight:500}
+  .free{background:var(--mist);color:var(--forest)}.paid{background:var(--gold);color:var(--forest)}.opt{background:var(--sky);color:white}
+
+  /* MAP — solid sand */
+  .map-sec{background:var(--sand);padding:48px 32px}
+  .map-h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--forest);margin-bottom:6px}
+  .map-btn{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:var(--forest);color:var(--cream);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;padding:14px 24px;border-radius:4px;text-decoration:none}
+  .map-stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:20px}
+  .map-stop{background:white;border-radius:4px;padding:12px 14px}
+  .ms-day{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);margin-bottom:4px}
+  .ms-name{font-size:13px;font-weight:500;color:var(--forest)}
+  .ms-loc{font-size:11px;color:var(--stone);margin-top:2px}
+
+  /* DAY HEADER — solid pine */
+  .day-hdr{background:var(--pine);padding:36px 32px 28px}
+  .day-num{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--sage);margin-bottom:8px}
+  .day-title{font-family:'Playfair Display',serif;font-size:25px;color:var(--cream);margin-bottom:6px}
+  .day-meta{font-size:13px;color:var(--mist);opacity:.7}
+
+  /* STOPS */
+  .sc{max-width:900px;margin:0 auto;padding:0 32px 48px}
+  .card{background:white;border-radius:6px;overflow:hidden;margin-top:26px;box-shadow:0 2px 14px rgba(26,46,26,.08)}
+  .card.opt-card{border:2px dashed var(--sky);background:#f0f7fc}
+  .card-img{width:100%;height:230px;object-fit:cover;display:block}
+  .card-body{padding:22px}
+  .card-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+  .card-tb{flex:1}
+  .card-time{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--moss);margin-bottom:4px}
+  .card-name{font-family:'Playfair Display',serif;font-size:20px;color:var(--forest);line-height:1.2}
+  .card-loc{font-size:12px;color:var(--stone);margin-top:2px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;padding-top:4px}
+  .badge{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:2px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .bf{background:var(--mist);color:var(--forest)}.bc{background:var(--gold);color:var(--forest)}.bo{background:var(--sky);color:white}.bt{background:var(--sand);color:var(--stone)}
+  .card-desc{font-size:14px;color:#444;line-height:1.7;margin-bottom:10px}
+  .card-dets{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;border-top:1px solid #eee;padding-top:12px}
+  .dl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);margin-bottom:2px}
+  .dv{font-size:13px;color:var(--ink)}
+  .card-link{display:inline-flex;align-items:center;gap:5px;font-family:'DM Mono',monospace;font-size:11px;color:var(--water);text-decoration:none;border-bottom:1px solid var(--sky);padding-bottom:1px;margin-top:10px}
+  .opt-lbl{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--sky);background:rgba(74,143,168,.1);padding:4px 10px;border-radius:2px;margin-bottom:10px}
+
+  /* RESTAURANT */
+  .rest{background:var(--sand);border-radius:6px;margin-top:22px;padding:18px 22px}
+  .rest h4{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:14px}
+  .meal{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start}
+  .meal-type{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--forest);background:var(--mist);padding:3px 8px;border-radius:2px;white-space:nowrap;margin-top:2px;min-width:68px;text-align:center}
+  .meal-info{flex:1}
+  .meal-name{font-size:13px;font-weight:500;color:var(--ink)}
+  .meal-desc{font-size:12px;color:var(--stone);margin-top:1px}
+  .meal-cost{font-family:'DM Mono',monospace;font-size:11px;color:var(--moss);margin-top:2px}
+  .rest-tot{border-top:1px solid rgba(0,0,0,.1);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;align-items:center}
+  .rt-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--stone)}
+  .rt-amt{font-family:'DM Mono',monospace;font-size:13px;color:var(--forest);font-weight:500}
+
+  /* CONNECTORS */
+  .drive{display:flex;align-items:center;gap:12px;padding:0 0 0 22px;margin-top:10px}
+  .drive-line{width:2px;height:26px;background:var(--mist)}
+  .drive-info{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone)}
+  .overnight{background:var(--forest);color:var(--cream);border-radius:4px;padding:16px 20px;margin-top:18px;display:flex;align-items:center;gap:14px}
+  .on-icon{font-size:22px}
+  .on-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);margin-bottom:3px}
+  .on-city{font-size:15px;font-weight:500}
+  .on-tip{font-size:12px;color:var(--mist);opacity:.75;margin-top:2px}
+  .tips{background:white;border-left:3px solid var(--moss);border-radius:0 4px 4px 0;padding:16px 20px;margin-top:18px}
+  .tips h4{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:10px}
+  .tips ul{list-style:none}
+  .tips li{font-size:13px;color:var(--ink);padding:3px 0 3px 14px;position:relative}
+  .tips li::before{content:'—';position:absolute;left:0;color:var(--moss)}
+  hr.dr{border:none;border-top:1px solid var(--mist);margin:0}
+
+  /* BACK COVER — solid ink */
+  .back{background:var(--ink);padding:60px 32px;text-align:center}
+  .back h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--cream);margin-bottom:8px}
+  .back p{color:var(--stone);font-size:14px}
+  .total-boxes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+  .tbox{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:24px 36px}
+  .t-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:6px}
+  .t-amt{font-family:'Playfair Display',serif;font-size:38px;color:var(--gold)}
+  .t-note{font-size:11px;color:var(--stone);margin-top:4px}
+  .back-links{margin-top:36px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+  .back-links a{color:var(--sage);font-family:'DM Mono',monospace;font-size:11px;text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="cover-tag">Road Trip Itinerary · 3 Days · 3 Travelers</div>
+    <h1>Madison<br/>to <em>New York</em></h1>
+    <p class="cover-sub">Wisconsin → Indiana → Ohio → Pennsylvania → New York</p>
+    <div class="cover-div"></div>
+    <div class="cover-stats">
+      <div class="stat"><span class="stat-num">3</span><span class="stat-lbl">Days</span></div>
+      <div class="stat"><span class="stat-num">~1,300</span><span class="stat-lbl">Miles</span></div>
+      <div class="stat"><span class="stat-num">6</span><span class="stat-lbl">Parks &amp; Stops</span></div>
+      <div class="stat"><span class="stat-num">~$80</span><span class="stat-lbl">Tolls / Car</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROUTE OVERVIEW -->
+<div class="route-overview">
+  <div class="inner">
+    <div class="sec-lbl">Full Route</div>
+    <div class="sec-h2">The Journey</div>
+    <div class="route-line">
+      <div class="rcity"><div class="rdot s"></div><div class="rname">Madison</div><div class="rstate">WI</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot"></div><div class="rname">Indiana<br/>Dunes</div><div class="rstate">IN</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot"></div><div class="rname">Cuyahoga<br/>Valley</div><div class="rstate">OH</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot"></div><div class="rname">Presque<br/>Isle</div><div class="rstate">PA</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot"></div><div class="rname">Niagara<br/>Falls</div><div class="rstate">NY</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot"></div><div class="rname">Letchworth</div><div class="rstate">NY</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot"></div><div class="rname">Watkins<br/>Glen</div><div class="rstate">NY</div></div>
+      <div class="rarrow"></div>
+      <div class="rcity"><div class="rdot e"></div><div class="rname">New York<br/>City</div><div class="rstate">NY</div></div>
+    </div>
+    <div class="day-badges">
+      <div class="dbadge"><div class="dbadge-lbl">Day 1</div><div class="dbadge-route">Madison → Cleveland</div><div class="dbadge-dist">~430 mi · Indiana Dunes + Brandywine Falls</div></div>
+      <div class="dbadge"><div class="dbadge-lbl">Day 2</div><div class="dbadge-route">Cleveland → Buffalo</div><div class="dbadge-dist">~200 mi · Presque Isle + Niagara Falls</div></div>
+      <div class="dbadge"><div class="dbadge-lbl">Day 3</div><div class="dbadge-route">Buffalo → New York City</div><div class="dbadge-dist">~400 mi · Letchworth + Watkins Glen</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOLL BREAKDOWN -->
+<div class="toll-sec">
+  <div class="inner">
+    <div class="sec-lbl" style="color:var(--sage)">Highway Tolls</div>
+    <div class="toll-h2">Toll Breakdown per Car</div>
+    <p class="toll-intro">The I-90 corridor passes through several toll states. Estimates below are cash/plate rates — E-ZPass saves 20–40% on most segments. Two cars means double these costs.</p>
+    <div class="toll-grid">
+      <div class="toll-day">
+        <div class="toll-day-lbl">Day 1 · Madison → Cleveland</div>
+        <div class="toll-row"><span class="toll-road">Jane Addams Memorial Tollway (I-90)</span><span class="toll-st">IL</span><span class="toll-amt">~$8–12</span></div>
+        <div class="toll-row"><span class="toll-road">Chicago Skyway</span><span class="toll-st">IL</span><span class="toll-amt">~$6</span></div>
+        <div class="toll-row"><span class="toll-road">Indiana Toll Road (I-90, full crossing)</span><span class="toll-st">IN</span><span class="toll-amt">~$14–18</span></div>
+        <div class="toll-row"><span class="toll-road">Ohio Turnpike (I-80/90, partial to Cleveland)</span><span class="toll-st">OH</span><span class="toll-amt">~$8–12</span></div>
+        <div class="toll-tot"><span>Day 1 Est.</span><span>~$36–48 / car</span></div>
+      </div>
+      <div class="toll-day">
+        <div class="toll-day-lbl">Day 2 · Cleveland → Buffalo</div>
+        <div class="toll-row"><span class="toll-road">I-90 lakefront (Cleveland → Erie, PA)</span><span class="toll-st">OH</span><span class="toll-amt">Toll-free</span></div>
+        <div class="toll-row"><span class="toll-road">I-90 Pennsylvania segment</span><span class="toll-st">PA</span><span class="toll-amt">Toll-free</span></div>
+        <div class="toll-row"><span class="toll-road">Grand Island Bridges (near Niagara)</span><span class="toll-st">NY</span><span class="toll-amt">~$1–2</span></div>
+        <div class="toll-tot"><span>Day 2 Est.</span><span>~$1–2 / car</span></div>
+      </div>
+      <div class="toll-day">
+        <div class="toll-day-lbl">Day 3 · Buffalo → NYC</div>
+        <div class="toll-row"><span class="toll-road">NY Thruway (Buffalo area to I-86 exit)</span><span class="toll-st">NY</span><span class="toll-amt">~$8–12</span></div>
+        <div class="toll-row"><span class="toll-road">I-86 Southern Tier Expressway</span><span class="toll-st">NY</span><span class="toll-amt">Toll-free</span></div>
+        <div class="toll-row"><span class="toll-road">NYC bridge or tunnel (entering Manhattan)</span><span class="toll-st">NY</span><span class="toll-amt">~$17–20</span></div>
+        <div class="toll-row"><span class="toll-road">NYC Congestion Pricing (below 60th St)</span><span class="toll-st">NY</span><span class="toll-amt">~$9</span></div>
+        <div class="toll-tot"><span>Day 3 Est.</span><span>~$34–41 / car</span></div>
+      </div>
+    </div>
+    <p class="toll-note"><strong>Total est. per car: ~$71–91 (cash) · ~$50–65 with E-ZPass</strong> · Two cars: budget ~$100–180 total for tolls. Use <a href="https://tollguru.com/toll-calculator" target="_blank">TollGuru</a> for exact per-routing costs before you leave.</p>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div class="section">
+  <div class="sec-lbl" style="color:var(--moss)">Cost Overview</div>
+  <div class="sec-h2b">Park Entry Fees</div>
+  <div class="budget-bar">
+    <h3>Per Car · All 6 Stops</h3>
+    <div class="budget-items">
+      <div class="budget-item"><span class="bp free">FREE</span> Indiana Dunes N.P.</div>
+      <div class="budget-item"><span class="bp free">FREE</span> Cuyahoga Valley N.P.</div>
+      <div class="budget-item"><span class="bp free">FREE</span> Presque Isle S.P.</div>
+      <div class="budget-item"><span class="bp free">FREE</span> Niagara Falls S.P.</div>
+      <div class="budget-item"><span class="bp paid">$10</span> Letchworth S.P.</div>
+      <div class="budget-item"><span class="bp paid">$10</span> Watkins Glen S.P.</div>
+      <div class="budget-item"><span class="bp opt">~$25/pp</span> Cave of the Winds (optional)</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="map-sec">
+  <div class="inner">
+    <div class="sec-lbl" style="color:var(--moss)">Navigation</div>
+    <div class="map-h2">Full Route Map</div>
+    <p style="font-size:13px;color:var(--stone);margin-top:4px">Click below to open the full route in Google Maps with all stops pre-loaded for navigation.</p>
+    <a class="map-btn" href="https://www.google.com/maps/dir/Madison,+WI/Indiana+Dunes+National+Park,+IN/Cuyahoga+Valley+National+Park,+OH/Presque+Isle+State+Park,+Erie,+PA/Niagara+Falls+State+Park,+Niagara+Falls,+NY/Letchworth+State+Park,+NY/Watkins+Glen+State+Park,+NY/New+York+City,+NY" target="_blank">↗ Open Full Route in Google Maps</a>
+    <div class="map-stops">
+      <div class="map-stop"><div class="ms-day">Day 1 · Stop 1</div><div class="ms-name">Indiana Dunes N.P.</div><div class="ms-loc">Porter, Indiana</div></div>
+      <div class="map-stop"><div class="ms-day">Day 1 · Stop 2</div><div class="ms-name">Brandywine Falls</div><div class="ms-loc">Cuyahoga Valley, Ohio</div></div>
+      <div class="map-stop"><div class="ms-day">Day 2 · Stop 1</div><div class="ms-name">Presque Isle S.P.</div><div class="ms-loc">Erie, Pennsylvania</div></div>
+      <div class="map-stop"><div class="ms-day">Day 2 · Stop 2</div><div class="ms-name">Niagara Falls S.P.</div><div class="ms-loc">Niagara Falls, New York</div></div>
+      <div class="map-stop"><div class="ms-day">Day 3 · Stop 1</div><div class="ms-name">Letchworth S.P.</div><div class="ms-loc">Castile, New York</div></div>
+      <div class="map-stop"><div class="ms-day">Day 3 · Stop 2</div><div class="ms-name">Watkins Glen S.P.</div><div class="ms-loc">Watkins Glen, New York</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 1 -->
+<hr class="dr"/>
+<div class="day-hdr"><div class="inner">
+  <div class="day-num">Day One</div>
+  <div class="day-title">Madison → Indiana Dunes → Cleveland</div>
+  <div class="day-meta">~430 miles · ~7.5 hrs driving + stops · Est. tolls ~$36–48/car (IL + IN + OH)</div>
+</div></div>
+
+<div class="sc">
+
+  <div class="rest" style="margin-top:26px">
+    <h4>🌅 Breakfast — Before leaving Madison or grab-and-go</h4>
+    <div class="meal"><span class="meal-type">Breakfast</span><div class="meal-info"><div class="meal-name">Marigold Kitchen – Madison, WI</div><div class="meal-desc">Local favorite, creative egg dishes, great coffee. Get in early and hit the road.</div><div class="meal-cost">~$13–16/pp · Est. 3 people: ~$40–50</div></div></div>
+    <div class="meal"><span class="meal-type">Budget Alt</span><div class="meal-info"><div class="meal-name">Pack your own — cooler with food for the road</div><div class="meal-desc">Eat at the motel, pack sandwiches for the beach. Saves $40+ and keeps you moving.</div><div class="meal-cost">~$10–15 grocery run</div></div></div>
+  </div>
+
+  <div class="card">
+    <img class="card-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOXZSNZazMyyNUDm8ISzJzet5xyu4DRrOojbVf4sRkb_pyvNlUKl05btei2m2BTkYAnMxy6OK4JMSXGgDgO8tHbVuspKeMQ_bS5goYPiUWn99o-VzlHwtFhqRFccR7I5kemrQbEUr40EEQdZOQ=s1200-w1200-h600" alt="Indiana Dunes" onerror="this.style.display='none'"/>
+    <div class="card-body">
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Arrive ~9:30 AM · 2 hours</div><div class="card-name">Indiana Dunes National Park</div><div class="card-loc">Porter, Indiana</div></div>
+        <div class="badges"><span class="badge bf">Free Entry</span><span class="badge bt">Beach + Hiking</span></div>
+      </div>
+      <p class="card-desc">Right on Lake Michigan with real sandy dunes and a national park beach. The <strong>3 Dune Challenge</strong> sends you up three progressively steep dunes in deep sand — a genuine group workout. The beach is right there after. Chicago skyline visible on clear days.</p>
+      <div class="card-dets">
+        <div><div class="dl">Entry Fee</div><div class="dv">Free</div></div>
+        <div><div class="dl">Best Trail</div><div class="dv">3 Dune Challenge, Mt. Baldy</div></div>
+        <div><div class="dl">Hours</div><div class="dv">6 AM – 11 PM</div></div>
+      </div>
+      <a class="card-link" href="https://www.nps.gov/indu/index.htm" target="_blank">↗ nps.gov/indu</a>
+    </div>
+  </div>
+
+  <div class="rest">
+    <h4>🍽 Lunch — Chesterton, IN (near Indiana Dunes)</h4>
+    <div class="meal"><span class="meal-type">Lunch</span><div class="meal-info"><div class="meal-name">Peggy Sue's Diner – Chesterton, IN</div><div class="meal-desc">Retro diner minutes from the park. Classic American breakfast/lunch all day, strong coffee, friendly service.</div><div class="meal-cost">~$10–13/pp · Est. 3 people: ~$30–40</div></div></div>
+    <div class="meal"><span class="meal-type">Budget Alt</span><div class="meal-info"><div class="meal-name">Beach picnic — eat at Lake Michigan</div><div class="meal-desc">Pack lunch from the cooler and eat on the shore. Hard to top the view. $0 extra cost.</div><div class="meal-cost">~$0</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Lunch Est. (sit-down)</span><span class="rt-amt">~$30–40 for 3</span></div>
+  </div>
+
+  <div class="drive"><div class="drive-line"></div><div class="drive-info">~280 mi east on I-90 · ~4 hrs · Tolls: Indiana Toll Road + Ohio Turnpike</div></div>
+
+  <div class="card">
+    <img class="card-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOGSbbcWStKDNiJsm7Xrbe8_ON71aMFv_LHhZk9QoUTKGde7IhJcOSe4_g-A2hDuNHibscnkWxeZ2LnLTRZkePJqUxZKDSVOdSuO_I4z-7jAqJrKV5KixND5W6z4Cid7TLXt6KNUoUdnkYvKA=s1200-w1200-h600" alt="Brandywine Falls" onerror="this.style.display='none'"/>
+    <div class="card-body">
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Arrive ~4:00 PM · 1.5 hours</div><div class="card-name">Brandywine Falls</div><div class="card-loc">Cuyahoga Valley National Park, Ohio</div></div>
+        <div class="badges"><span class="badge bf">Free Entry</span><span class="badge bt">Waterfall Trail</span></div>
+      </div>
+      <p class="card-desc">A 65-foot waterfall in Cuyahoga Valley National Park — free, no pass needed. Trail is 1.5 miles round-trip on boardwalk. Ledges Trail (2.2 mi) is nearby if there's still daylight.</p>
+      <div class="card-dets">
+        <div><div class="dl">Entry Fee</div><div class="dv">Free</div></div>
+        <div><div class="dl">Trail</div><div class="dv">1.5 mi round-trip</div></div>
+        <div><div class="dl">Hours</div><div class="dv">Open 24 hrs</div></div>
+      </div>
+      <a class="card-link" href="http://www.nps.gov/cuva/learn/historyculture/brandywine-falls.htm" target="_blank">↗ nps.gov/cuva</a>
+    </div>
+  </div>
+
+  <div class="rest">
+    <h4>🌙 Dinner — Cleveland, OH</h4>
+    <div class="meal"><span class="meal-type">Dinner</span><div class="meal-info"><div class="meal-name">Barrio – Cleveland, OH (multiple locations)</div><div class="meal-desc">Build-your-own tacos, lively group atmosphere, solid margaritas. Affordable and easy on a travel day.</div><div class="meal-cost">~$15–20/pp · Est. 3 people: ~$45–60</div></div></div>
+    <div class="meal"><span class="meal-type">Budget Alt</span><div class="meal-info"><div class="meal-name">Grocery / deli run the night before</div><div class="meal-desc">Heinen's or Giant Eagle in Cleveland. Stock the cooler for tomorrow's beach picnic at the same time.</div><div class="meal-cost">~$20–25 for 3</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Dinner Est.</span><span class="rt-amt">~$45–60 for 3 (sit-down)</span></div>
+  </div>
+
+  <div class="overnight"><div class="on-icon">🌙</div><div><div class="on-lbl">Overnight · Cleveland, OH</div><div class="on-city">Cleveland, Ohio</div><div class="on-tip">Budget motels along I-271 or I-480. Sleep near the east side for an easy exit toward Erie in the morning.</div></div></div>
+
+  <div class="tips">
+    <h4>Day 1 Tips</h4>
+    <ul>
+      <li>Leave Madison by 7 AM — the Jane Addams Tollway can back up near O'Hare during rush hour</li>
+      <li>Have E-ZPass or cash ready — Illinois, Indiana, and Ohio toll you one after another</li>
+      <li>Pack a cooler: beach picnic at Indiana Dunes is one of the best moments of the trip</li>
+      <li>Brandywine Falls has a small lot — arrive before 5 PM or wait a few minutes for a spot</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+<hr class="dr"/>
+<div class="day-hdr"><div class="inner">
+  <div class="day-num">Day Two</div>
+  <div class="day-title">Cleveland → Presque Isle → Niagara Falls → Buffalo</div>
+  <div class="day-meta">~200 miles · ~5.5 hrs driving + stops · Est. tolls ~$1–2/car (mostly toll-free day)</div>
+</div></div>
+
+<div class="sc">
+
+  <div class="rest" style="margin-top:26px">
+    <h4>🌅 Breakfast — Stop in Erie, PA on the way to Presque Isle</h4>
+    <div class="meal"><span class="meal-type">Breakfast</span><div class="meal-info"><div class="meal-name">Lawrence Park Dinor – Erie, PA</div><div class="meal-desc">A beloved diner inside a 1948 train car. Huge portions, home cooking, very cheap. Open since before you were born and still going strong.</div><div class="meal-cost">~$8–12/pp · Est. 3 people: ~$25–36</div></div></div>
+    <div class="meal"><span class="meal-type">Budget Alt</span><div class="meal-info"><div class="meal-name">Motel continental + pack snacks</div><div class="meal-desc">Hit Presque Isle early before crowds build. Save money for Buffalo wings tonight.</div><div class="meal-cost">~$0–10</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Breakfast Est.</span><span class="rt-amt">~$25–36 for 3</span></div>
+  </div>
+
+  <div class="card">
+    <img class="card-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMcBuMK1mYTAvq2Wws6tXoyYbVR1-nRRRALfKOBGs5XtVTJKg7J1DKCO4_SgJq-gT_dGonjiRanj4cPZVnKz_z_aJ74oDE6pHf3M4InNuGFGW-LkWZP58EhJNB-AHiAblLZAqzPYs3Q8s0tQQ=s1200-w1200-h600" alt="Presque Isle" onerror="this.style.display='none'"/>
+    <div class="card-body">
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Arrive ~10:00 AM · 2 hours</div><div class="card-name">Presque Isle State Park</div><div class="card-loc">Erie, Pennsylvania</div></div>
+        <div class="badges"><span class="badge bf">Free Entry</span><span class="badge bt">Beach + Trail</span></div>
+      </div>
+      <p class="card-desc">A sandy peninsula curling into Lake Erie with 13 miles of shoreline, multiple beaches, a paved loop trail, and water visitors call surprisingly clear — almost ocean-like. Drive the loop, pick a beach, swim or walk. Historic lighthouse worth a stop. The underrated gem of the whole trip.</p>
+      <div class="card-dets">
+        <div><div class="dl">Entry Fee</div><div class="dv">Free</div></div>
+        <div><div class="dl">Best Beach</div><div class="dv">Beach #6, Beach #11</div></div>
+        <div><div class="dl">Hours</div><div class="dv">6 AM – 9 PM</div></div>
+      </div>
+      <a class="card-link" href="http://www.dcnr.pa.gov/StateParks/FindAPark/PresqueIsleStatePark/Pages/default.aspx" target="_blank">↗ dcnr.pa.gov · Presque Isle</a>
+    </div>
+  </div>
+
+  <div class="rest">
+    <h4>🍽 Lunch — At the entrance to Presque Isle, Erie PA</h4>
+    <div class="meal"><span class="meal-type">Lunch</span><div class="meal-info"><div class="meal-name">Sara's Restaurant – Erie, PA</div><div class="meal-desc">1950s diner literally at the park entrance. Erie hot dogs, burgers, homemade milkshakes, make-your-own sundae bar. Beloved local institution since 1980. Eat before you hit the beach.</div><div class="meal-cost">~$10–14/pp · Est. 3 people: ~$30–42</div></div></div>
+    <div class="meal"><span class="meal-type">Budget Alt</span><div class="meal-info"><div class="meal-name">Beach picnic from the cooler</div><div class="meal-desc">Pack it the night before in Cleveland. Eat on the shore at Presque Isle. Maximum value, maximum views.</div><div class="meal-cost">~$0 extra</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Lunch Est.</span><span class="rt-amt">~$30–42 for 3</span></div>
+  </div>
+
+  <div class="drive"><div class="drive-line"></div><div class="drive-info">~100 mi northeast on I-90 to Niagara · ~1.5 hrs · Mostly toll-free</div></div>
+
+  <div class="card">
+    <img class="card-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOtlcSFWlvnY6kb39weSI9lbgp33IbjFzRSen7-dx12vjL2Lx1mVW6tFJPSsu2aGwtz99EmNfl4dGMWk_zYYouTxAYy3BAjA_m2Cs4pxPUkUWsZVaoXF8WFt2zDniwf4XKm-UYzZqzXAdlXNgk=s1200-w1200-h600" alt="Niagara Falls" onerror="this.style.display='none'"/>
+    <div class="card-body">
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Arrive ~2:30 PM · 2–3 hours</div><div class="card-name">Niagara Falls State Park</div><div class="card-loc">Niagara Falls, New York</div></div>
+        <div class="badges"><span class="badge bf">Free Entry</span><span class="badge bt">Natural Wonder</span></div>
+      </div>
+      <p class="card-desc">America's oldest state park. Park entry is free — walk the gorge trail and hit every overlook: American Falls, Bridal Veil, and the view toward Horseshoe Falls. The sound alone hits you in the chest. Budget at least 2 hours. Illuminated after dark if your timing works.</p>
+      <div class="card-dets">
+        <div><div class="dl">Entry Fee</div><div class="dv">Free (parking ~$5–10)</div></div>
+        <div><div class="dl">Must-See</div><div class="dv">Prospect Pt, Goat Island, Terrapin Pt</div></div>
+        <div><div class="dl">Hours</div><div class="dv">Open 24 hours</div></div>
+      </div>
+      <a class="card-link" href="https://www.niagarafallsstatepark.com/" target="_blank">↗ niagarafallsstatepark.com</a>
+    </div>
+  </div>
+
+  <div class="card opt-card">
+    <div class="card-body">
+      <div class="opt-lbl">⚡ Optional Splurge</div>
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Add ~1.5 hrs at Niagara</div><div class="card-name">Cave of the Winds</div><div class="card-loc">Goat Island, Niagara Falls State Park</div></div>
+        <div class="badges"><span class="badge bo">~$25/person</span><span class="badge bt">Immersive</span></div>
+      </div>
+      <p class="card-desc">An elevator drops you 175 feet into the gorge and wooden walkways lead right to the base of Bridal Veil Falls. You will get completely soaked — ponchos and sandals provided. The Hurricane Deck puts you inside the mist and roar. Skip Maid of the Mist (~$35) and do this one if budget allows only one paid Niagara experience. Book tickets online to skip the line.</p>
+      <div class="card-dets">
+        <div><div class="dl">Cost</div><div class="dv">~$25/pp · ~$75 for 3</div></div>
+        <div><div class="dl">Hours</div><div class="dv">9 AM – 4 PM</div></div>
+        <div><div class="dl">Bring</div><div class="dv">Water shoes + change of clothes</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rest">
+    <h4>🌙 Dinner — Buffalo, NY</h4>
+    <div class="meal"><span class="meal-type">Dinner</span><div class="meal-info"><div class="meal-name">Anchor Bar – Buffalo, NY</div><div class="meal-desc">The birthplace of the Buffalo wing. Touristy but genuinely good and you're in Buffalo — it's required. Lively, affordable, great for a group.</div><div class="meal-cost">~$18–24/pp · Est. 3 people: ~$55–72</div></div></div>
+    <div class="meal"><span class="meal-type">Local Alt</span><div class="meal-info"><div class="meal-name">Gabriel's Gate – Buffalo, NY</div><div class="meal-desc">Local tavern, cozy, widely considered the best wings in the city by Buffalonians. More authentic, slightly longer wait. Worth it.</div><div class="meal-cost">~$15–20/pp · Est. 3 people: ~$45–60</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Dinner Est.</span><span class="rt-amt">~$45–72 for 3</span></div>
+  </div>
+
+  <div class="overnight"><div class="on-icon">🌙</div><div><div class="on-lbl">Overnight · Buffalo, NY</div><div class="on-city">Buffalo, New York</div><div class="on-tip">Budget motels near I-90 Exit 51. Sleep early — Day 3 has two parks before NYC.</div></div></div>
+
+  <div class="tips">
+    <h4>Day 2 Tips</h4>
+    <ul>
+      <li>Day 2 has almost no tolls — the I-90 stretch from Cleveland to Erie is toll-free along the lake</li>
+      <li>Bring water shoes to Presque Isle — rocks at the water's edge can be sharp</li>
+      <li>At Niagara, cross to Goat Island for the best views of Horseshoe Falls — free and most tourists miss it</li>
+      <li>If doing Cave of the Winds, book online in advance — midday lines get long</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+<hr class="dr"/>
+<div class="day-hdr"><div class="inner">
+  <div class="day-num">Day Three</div>
+  <div class="day-title">Buffalo → Letchworth → Watkins Glen → New York City</div>
+  <div class="day-meta">~400 miles · ~7.5 hrs driving + stops · Est. tolls ~$34–41/car (NY Thruway + NYC entry)</div>
+</div></div>
+
+<div class="sc">
+
+  <div class="rest" style="margin-top:26px">
+    <h4>🌅 Breakfast — Buffalo, NY before heading south</h4>
+    <div class="meal"><span class="meal-type">Breakfast</span><div class="meal-info"><div class="meal-name">Southern Belle Diner – Buffalo, NY</div><div class="meal-desc">Southern comfort food in Buffalo — biscuits and gravy, chicken and waffles, big plates at low prices. Locals love it. Get there early and hit the road by 8 AM.</div><div class="meal-cost">~$10–14/pp · Est. 3 people: ~$30–42</div></div></div>
+    <div class="meal"><span class="meal-type">Budget Alt</span><div class="meal-info"><div class="meal-name">Motel breakfast + hit the road</div><div class="meal-desc">Leave early, eat light. Both parks today are time-intensive and NYC traffic builds after 4 PM.</div><div class="meal-cost">~$0–10</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Breakfast Est.</span><span class="rt-amt">~$30–42 for 3</span></div>
+  </div>
+
+  <div class="card">
+    <img class="card-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZOxqmaeK9uLg9bqABguzMoRD7Ptfp0JR8yfPM883bxwA9UAJFMg8tnlsMjGhK43-skTYomesgjLXKlxVdCunSYXjOuy7PujYdK3jAw9nkACA15iDK-dgYrBKPpUejfqrAWiKbo6sI0WbaPpUkU=s1200-w1200-h600" alt="Letchworth State Park" onerror="this.style.display='none'"/>
+    <div class="card-body">
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Arrive ~8:30 AM · 2 hours</div><div class="card-name">Letchworth State Park</div><div class="card-loc">Castile, New York</div></div>
+        <div class="badges"><span class="badge bc">$10 / car</span><span class="badge bt">Gorge + Waterfalls</span></div>
+      </div>
+      <p class="card-desc">The "Grand Canyon of the East." The Genesee River carved a dramatic gorge with three massive waterfalls. The Middle Falls drops 107 feet beneath an old railroad bridge — a jaw-drop moment. Drive the park road and stop at every overlook, most require no hiking. Gorge Trail runs the rim. Consistently rated one of the best state parks in the country.</p>
+      <div class="card-dets">
+        <div><div class="dl">Entry Fee</div><div class="dv">$10/car</div></div>
+        <div><div class="dl">Best Spots</div><div class="dv">Middle Falls, Upper Falls overlook</div></div>
+        <div><div class="dl">Hours</div><div class="dv">6 AM – 11 PM</div></div>
+      </div>
+      <a class="card-link" href="https://parks.ny.gov/visit/state-parks/letchworth-state-park" target="_blank">↗ parks.ny.gov · Letchworth</a>
+    </div>
+  </div>
+
+  <div class="drive"><div class="drive-line"></div><div class="drive-info">~80 mi southeast on I-390 / SR-14 · ~1.5 hrs · Mostly toll-free</div></div>
+
+  <div class="rest">
+    <h4>🍽 Lunch — Watkins Glen, NY (between the two parks)</h4>
+    <div class="meal"><span class="meal-type">Lunch</span><div class="meal-info"><div class="meal-name">Jerlando's Ristorante &amp; Pizza – Watkins Glen, NY</div><div class="meal-desc">Long-standing local Italian spot in the heart of Watkins Glen. Pizza, subs, pasta. Great value, easy to get in and out before hiking the gorge.</div><div class="meal-cost">~$12–16/pp · Est. 3 people: ~$36–48</div></div></div>
+    <div class="meal"><span class="meal-type">Alt Option</span><div class="meal-info"><div class="meal-name">Seneca Lodge Restaurant – Watkins Glen, NY</div><div class="meal-desc">Historic lodge with Seneca Lake character. Burgers, wings, American comfort food. More atmosphere than Jerlando's, slightly more expensive.</div><div class="meal-cost">~$14–18/pp · Est. 3 people: ~$42–54</div></div></div>
+    <div class="rest-tot"><span class="rt-lbl">Lunch Est.</span><span class="rt-amt">~$36–54 for 3</span></div>
+  </div>
+
+  <div class="card">
+    <img class="card-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZPNrm5PhwWNMxFV-18WBN7LDPLoD3dxpM2XZDVZ4F0ZKcaG_18pzbLZqs0RJLdgztl_qMu2_KpT144Z-4VV755afXt621swU3OJl6PRnSQDv5xhgt-7aJaDTVkAH1XwKMagJhOn7kosDBIXWvZ2qLrGRVg=s1200-w1200-h600" alt="Watkins Glen State Park" onerror="this.style.display='none'"/>
+    <div class="card-body">
+      <div class="card-hdr">
+        <div class="card-tb"><div class="card-time">Arrive ~12:30 PM · 2 hours</div><div class="card-name">Watkins Glen State Park</div><div class="card-loc">Watkins Glen, New York</div></div>
+        <div class="badges"><span class="badge bc">$10 / car</span><span class="badge bt">Gorge Trail</span></div>
+      </div>
+      <p class="card-desc">The most photogenic 1.5 miles in New York State. The Gorge Trail winds through a narrow shale canyon past 19 waterfalls — some cascade directly over the trail. Bring actual hiking shoes, it's always wet. Budget 1.5–2 hours. After this it's a straight shot to NYC on I-86 East and I-84.</p>
+      <div class="card-dets">
+        <div><div class="dl">Entry Fee</div><div class="dv">$10/car</div></div>
+        <div><div class="dl">Trail</div><div class="dv">1.5 mi Gorge Trail</div></div>
+        <div><div class="dl">Footwear</div><div class="dv">Hiking shoes — always wet</div></div>
+      </div>
+      <a class="card-link" href="https://parks.ny.gov/parks/142/" target="_blank">↗ parks.ny.gov · Watkins Glen</a>
+    </div>
+  </div>
+
+  <div class="drive"><div class="drive-line"></div><div class="drive-info">~250 mi on I-86 E + I-84 E → NYC · ~3.5 hrs · NY Thruway segment + NYC bridge/tunnel tolls</div></div>
+
+  <div class="overnight" style="background:var(--water)"><div class="on-icon">🗽</div><div><div class="on-lbl">Final Destination</div><div class="on-city">New York City</div><div class="on-tip">Budget ~$17–20/car for tunnels/bridges + ~$9 congestion pricing if entering below 60th St. Welcome home.</div></div></div>
+
+  <div class="tips">
+    <h4>Day 3 Tips</h4>
+    <ul>
+      <li>Leave Buffalo by 8 AM — both parks take real time and NYC traffic stacks after 4 PM</li>
+      <li>At Letchworth, park near the Glen Iris area for fastest access to Middle and Upper Falls</li>
+      <li>The North Rim Trail at Watkins Glen is quieter than the gorge floor on busy weekends</li>
+      <li>I-86 East (Southern Tier Expressway) is toll-free — great budget route through upstate NY</li>
+      <li>NY Thruway uses license-plate billing if you miss a gantry — you'll get a bill in the mail, don't panic</li>
+      <li>Have E-ZPass mounted and ready for the NYC crossing — saves time and money at peak hours</li>
+    </ul>
+  </div>
+</div>
+
+<!-- BACK COVER -->
+<div class="back">
+  <h2>Safe Travels</h2>
+  <p>Madison, WI → New York City · 3 Days · ~1,300 Miles · 3 People · 2 Cars</p>
+  <div class="total-boxes">
+    <div class="tbox"><div class="t-lbl">Tolls per Car (cash rates)</div><div class="t-amt">~$71–91</div><div class="t-note">Two cars: ~$142–182 · E-ZPass saves 20–40%</div></div>
+    <div class="tbox"><div class="t-lbl">Food for 3 People per Day</div><div class="t-amt">~$90–150</div><div class="t-note">Mix of sit-down and picnic/cooler meals</div></div>
+    <div class="tbox"><div class="t-lbl">Park Entry per Car (total)</div><div class="t-amt">~$20</div><div class="t-note">4 free parks + Letchworth + Watkins Glen</div></div>
+  </div>
+  <div class="back-links">
+    <a href="https://www.nps.gov/indu/index.htm" target="_blank">Indiana Dunes ↗</a>
+    <a href="http://www.nps.gov/cuva" target="_blank">Cuyahoga Valley ↗</a>
+    <a href="http://www.dcnr.pa.gov/StateParks/FindAPark/PresqueIsleStatePark/Pages/default.aspx" target="_blank">Presque Isle ↗</a>
+    <a href="https://www.niagarafallsstatepark.com/" target="_blank">Niagara Falls ↗</a>
+    <a href="https://parks.ny.gov/visit/state-parks/letchworth-state-park" target="_blank">Letchworth ↗</a>
+    <a href="https://parks.ny.gov/parks/142/" target="_blank">Watkins Glen ↗</a>
+    <a href="https://tollguru.com/toll-calculator" target="_blank">Toll Calculator ↗</a>
+    <a href="https://www.google.com/maps/dir/Madison,+WI/Indiana+Dunes+National+Park,+IN/Cuyahoga+Valley+National+Park,+OH/Presque+Isle+State+Park,+Erie,+PA/Niagara+Falls+State+Park,+Niagara+Falls,+NY/Letchworth+State+Park,+NY/Watkins+Glen+State+Park,+NY/New+York+City,+NY" target="_blank">Google Maps Route ↗</a>
+  </div>
+</div>
+
+</body>
+</html>
